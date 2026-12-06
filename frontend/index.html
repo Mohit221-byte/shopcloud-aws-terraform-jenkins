@@ -5,56 +5,261 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ShopCloud E-Commerce</title>
     <style>
-        body { font-family: 'Segoe UI', sans-serif; margin: 0; background: #f4f6f9; color: #333; }
-        header { background: #1e293b; color: white; padding: 1.5rem 2rem; display: flex; justify-content: space-between; align-items: center; }
-        .badge { background: #10b981; padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.85rem; }
-        .badge.demo { background: #f59e0b; }
-        .container { max-width: 1000px; margin: 2rem auto; padding: 0 1rem; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; }
-        .card { background: white; padding: 1.5rem; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); text-align: center; }
-        .price { font-size: 1.3rem; font-weight: bold; color: #2563eb; margin: 0.8rem 0; }
-        button { background: #2563eb; color: white; border: none; padding: 0.6rem 1.2rem; border-radius: 6px; cursor: pointer; }
-        button:hover { background: #1d4ed8; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; background: #f4f6f9; color: #1e293b; }
+        header {
+            background: #0f172a; color: white; padding: 1rem 2rem;
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;
+            position: sticky; top: 0; z-index: 20;
+        }
+        .header-right { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
+        .badge { background: #10b981; color: white; padding: 0.35rem 0.8rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+        .badge.demo { background: #f59e0b; color: #0f172a; }
+        .cart-btn {
+            background: #2563eb; color: white; border: none; padding: 0.5rem 1rem;
+            border-radius: 8px; cursor: pointer; font-weight: 600;
+        }
+        .cart-btn:hover { background: #1d4ed8; }
+        .container { max-width: 1050px; margin: 2rem auto; padding: 0 1rem; }
+        .controls {
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+            gap: 1rem; margin-bottom: 1.5rem;
+        }
+        .search-input {
+            padding: 0.6rem 1rem; border: 1px solid #cbd5e1; border-radius: 8px;
+            min-width: 240px; font-size: 0.95rem; background: white;
+        }
+        .filters { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .filter-btn {
+            border: 1px solid #cbd5e1; background: white; color: #334155;
+            padding: 0.45rem 0.9rem; border-radius: 999px; cursor: pointer; font-size: 0.85rem;
+        }
+        .filter-btn.active { background: #2563eb; color: white; border-color: #2563eb; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 1.5rem; }
+        .card {
+            background: white; padding: 1.5rem; border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06);
+            display: flex; flex-direction: column; justify-content: space-between; text-align: center;
+        }
+        .category-tag {
+            display: inline-block; background: #eff6ff; color: #2563eb;
+            padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        .price { font-size: 1.35rem; font-weight: 700; color: #0f172a; margin: 0.7rem 0 1rem; }
+        .add-btn {
+            background: #2563eb; color: white; border: none; padding: 0.65rem 1.1rem;
+            border-radius: 8px; cursor: pointer; font-weight: 600; width: 100%;
+        }
+        .add-btn:hover { background: #1d4ed8; }
+
+        /* Cart Drawer */
+        .backdrop {
+            display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); z-index: 40;
+        }
+        .backdrop.open { display: block; }
+        .drawer {
+            position: fixed; top: 0; right: -380px; width: 100%; max-width: 380px; height: 100%;
+            background: white; z-index: 50; padding: 1.5rem; transition: right 0.25s ease;
+            display: flex; flex-direction: column; justify-content: space-between; box-shadow: -6px 0 20px rgba(0,0,0,0.12);
+        }
+        .drawer.open { right: 0; }
+        .drawer-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.8rem; }
+        .close-btn { background: none; border: none; font-size: 1.4rem; cursor: pointer; color: #475569; }
+        .cart-items { flex: 1; overflow-y: auto; margin: 1rem 0; }
+        .cart-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0.75rem 0; border-bottom: 1px solid #f1f5f9; gap: 0.5rem;
+        }
+        .qty-controls { display: flex; align-items: center; gap: 0.4rem; }
+        .qty-btn {
+            width: 26px; height: 26px; border: 1px solid #cbd5e1; background: #f8fafc;
+            border-radius: 6px; cursor: pointer; font-weight: bold;
+        }
+        .drawer-footer { border-top: 1px solid #e2e8f0; padding-top: 1rem; }
+        .checkout-btn {
+            width: 100%; background: #10b981; color: white; border: none;
+            padding: 0.75rem; border-radius: 8px; font-weight: 700; cursor: pointer; margin-top: 0.6rem;
+        }
+        .checkout-btn:hover { background: #059669; }
     </style>
 </head>
 <body>
     <header>
         <h2>ShopCloud Store</h2>
-        <span id="status-badge" class="badge">Connecting...</span>
+        <div class="header-right">
+            <span id="status-badge" class="badge">Connecting...</span>
+            <button class="cart-btn" onclick="toggleCart(true)">Cart (<span id="cart-count">0</span>)</button>
+        </div>
     </header>
+
     <div class="container">
-        <h3>Featured Cloud & DevOps Gear</h3>
+        <div class="controls">
+            <input id="search-input" class="search-input" type="text" placeholder="Search products..." oninput="applyFilters()">
+            <div id="category-filters" class="filters"></div>
+        </div>
         <div id="product-grid" class="grid"></div>
     </div>
 
+    <div id="backdrop" class="backdrop" onclick="toggleCart(false)"></div>
+    <aside id="cart-drawer" class="drawer">
+        <div>
+            <div class="drawer-header">
+                <h3>Your Cart</h3>
+                <button class="close-btn" onclick="toggleCart(false)">&times;</button>
+            </div>
+            <div id="cart-items" class="cart-items"></div>
+        </div>
+        <div class="drawer-footer">
+            <div style="display:flex; justify-content:space-between; font-size:1.1rem; font-weight:700;">
+                <span>Total:</span>
+                <span id="cart-total">$0.00</span>
+            </div>
+            <button class="checkout-btn" onclick="checkout()">Checkout</button>
+        </div>
+    </aside>
+
     <script>
         const fallbackProducts = [
-            { name: "AWS Architecture Handbook", price: 29.99, category: "Books" },
-            { name: "DevOps Mechanical Keyboard", price: 119.00, category: "Hardware" },
-            { name: "Linux Terminal Mug", price: 14.50, category: "Merch" },
-            { name: "Docker Container Hoodie", price: 49.99, category: "Apparel" }
+            { id: 1, name: "AWS Architecture Handbook", price: 29.99, category: "Books" },
+            { id: 2, name: "DevOps Mechanical Keyboard", price: 119.00, category: "Hardware" },
+            { id: 3, name: "Linux Terminal Mug", price: 14.50, category: "Merch" },
+            { id: 4, name: "Docker Container Hoodie", price: 49.99, category: "Apparel" }
         ];
 
-        function renderProducts(products, isLive) {
-            const badge = document.getElementById('status-badge');
-            badge.textContent = isLive ? 'Live API Connected' : 'Static Demo Mode (24/7 Cloud)';
-            if (!isLive) badge.classList.add('demo');
+        let allProducts = [];
+        let selectedCategory = "All";
+        let cart = [];
 
+        function renderCategoryButtons(products) {
+            const categories = ["All", ...new Set(products.map(p => p.category))];
+            const container = document.getElementById('category-filters');
+            container.innerHTML = categories.map(cat => `
+                <button class="filter-btn ${cat === selectedCategory ? 'active' : ''}" onclick="selectCategory('${cat}')">
+                    ${cat}
+                </button>
+            `).join('');
+        }
+
+        function selectCategory(cat) {
+            selectedCategory = cat;
+            renderCategoryButtons(allProducts);
+            applyFilters();
+        }
+
+        function applyFilters() {
+            const query = document.getElementById('search-input').value.trim().toLowerCase();
+            const filtered = allProducts.filter(p => {
+                const matchesCategory = selectedCategory === "All" || p.category === selectedCategory;
+                const matchesSearch = p.name.toLowerCase().includes(query) || p.category.toLowerCase().includes(query);
+                return matchesCategory && matchesSearch;
+            });
+            renderProductGrid(filtered);
+        }
+
+        function renderProductGrid(products) {
             const grid = document.getElementById('product-grid');
-            grid.innerHTML = products.map(p => `
-                <div class="card">
-                    <h4>${p.name}</h4>
-                    <p style="color:#64748b;font-size:0.9rem;">${p.category}</p>
-                    <div class="price">$${p.price.toFixed(2)}</div>
-                    <button onclick="alert('Added ${p.name} to cart!')">Add to Cart</button>
+            if (!products.length) {
+                grid.innerHTML = `<p style="grid-column:1/-1; text-align:center; color:#64748b;">No matching products found.</p>`;
+                return;
+            }
+            grid.innerHTML = products.map((p, idx) => {
+                const pid = p.id ?? idx + 1;
+                return `
+                    <div class="card">
+                        <div>
+                            <span class="category-tag">${p.category}</span>
+                            <h4 style="margin:0.3rem 0;">${p.name}</h4>
+                        </div>
+                        <div>
+                            <div class="price">$${Number(p.price).toFixed(2)}</div>
+                            <button class="add-btn" onclick="addToCart(${pid})">Add to Cart</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function addToCart(productId) {
+            const product = allProducts.find((p, idx) => (p.id ?? idx + 1) === productId);
+            if (!product) return;
+            const existing = cart.find(item => item.id === productId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ id: productId, name: product.name, price: Number(product.price), qty: 1 });
+            }
+            updateCartUI();
+            toggleCart(true);
+        }
+
+        function changeQty(productId, delta) {
+            const item = cart.find(i => i.id === productId);
+            if (!item) return;
+            item.qty += delta;
+            if (item.qty <= 0) {
+                cart = cart.filter(i => i.id !== productId);
+            }
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const totalCount = cart.reduce((sum, item) => sum + item.qty, 0);
+            const totalPrice = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+            document.getElementById('cart-count').textContent = totalCount;
+            document.getElementById('cart-total').textContent = `$${totalPrice.toFixed(2)}`;
+
+            const itemsContainer = document.getElementById('cart-items');
+            if (!cart.length) {
+                itemsContainer.innerHTML = `<p style="color:#64748b; text-align:center; margin-top:2rem;">Your cart is empty.</p>`;
+                return;
+            }
+            itemsContainer.innerHTML = cart.map(item => `
+                <div class="cart-item">
+                    <div>
+                        <div style="font-weight:600; font-size:0.95rem;">${item.name}</div>
+                        <div style="color:#64748b; font-size:0.85rem;">$${(item.price * item.qty).toFixed(2)}</div>
+                    </div>
+                    <div class="qty-controls">
+                        <button class="qty-btn" onclick="changeQty(${item.id}, -1)">-</button>
+                        <span>${item.qty}</span>
+                        <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+                    </div>
                 </div>
             `).join('');
         }
 
+        function toggleCart(open) {
+            document.getElementById('backdrop').classList.toggle('open', open);
+            document.getElementById('cart-drawer').classList.toggle('open', open);
+        }
+
+        function checkout() {
+            if (!cart.length) {
+                alert("Cart is empty!");
+                return;
+            }
+            const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0).toFixed(2);
+            alert(`Order placed! Total: $${total}`);
+            cart = [];
+            updateCartUI();
+            toggleCart(false);
+        }
+
+        function initStore(products, isLive) {
+            allProducts = products;
+            const badge = document.getElementById('status-badge');
+            badge.textContent = isLive ? 'Live API Connected' : 'Static Demo Mode (24/7 Cloud)';
+            if (!isLive) badge.classList.add('demo');
+            renderCategoryButtons(allProducts);
+            applyFilters();
+            updateCartUI();
+        }
+
         fetch('http://localhost:5000/api/products')
             .then(res => res.json())
-            .then(data => renderProducts(data, true))
-            .catch(() => renderProducts(fallbackProducts, false));
+            .then(data => initStore(data, true))
+            .catch(() => initStore(fallbackProducts, false));
     </script>
 </body>
 </html>
